@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { CreateBusinessOwnerDto } from './dto/create-business_owner.dto.js';
 import { UpdateBusinessOwnerDto } from './dto/update-business_owner.dto.js';
 import { DeleteBusinessOwnerDto } from './dto/delete-business-owner-dto.js';
@@ -17,6 +17,15 @@ export class BusinessOwnerService {
 
   async create(createBusinessOwnerDto: CreateBusinessOwnerDto) {
     const { password, ...restData } = createBusinessOwnerDto
+
+    const existingEmail = await this.businessOwnerRepository.findOne({
+      where:{email: restData.email}
+    })
+
+    if(existingEmail){
+      throw new ConflictException("Email already used")
+    }
+
     const salt = await bcrypt.genSalt(10)
     const hashedPass = await bcrypt.hash(password, salt)
 

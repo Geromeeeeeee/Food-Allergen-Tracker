@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException, ConflictException } from '@nestjs/common';
 import { CreateCustomerDto } from './dto/create-customer.dto.js';
 import { UpdateCustomerDto } from './dto/update-customer.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -32,7 +32,15 @@ export class CustomerService {
   }
 
   async create(createCustomerDto: CreateCustomerDto & {allergen_ids?: number[]}) {
-    const {password, allergen_ids, ...restData} = createCustomerDto
+    const {password, allergen_ids,...restData} = createCustomerDto
+
+    const existingEmail = await this.customerRepository.findOne({
+      where:{email: restData.email}
+    })
+
+    if(existingEmail){
+      throw new ConflictException("Email already used")
+    }
 
     const salt = await bcrypt.genSalt(10)
     const hashedPass = await bcrypt.hash(password, salt);

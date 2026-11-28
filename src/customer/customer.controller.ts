@@ -30,12 +30,6 @@ export class CustomerController {
     return this.customerService.getCustomerAllergen(customerId)
   }
 
-  @Get(':id')
-  @UseGuards(JwtAuthGuard)
-  findOne(@Param('id') id: string) {
-    return this.customerService.findOne(+id);
-  }
-
   @Put('profile')
   @UseGuards(JwtAuthGuard)
   async update(
