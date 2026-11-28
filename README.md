@@ -1,4 +1,4 @@
-# Food Allergen Management System API
+# Food Allergen Tracker API
 
 A modular REST API built with **NestJS**, **TypeORM**, and **MySQL** that helps diners with dietary restrictions identify safe menu options while enabling food business owners to manage establishments, menus, and ingredient allergen disclosures.
 
